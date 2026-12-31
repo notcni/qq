@@ -145,6 +145,21 @@ def resource_path(filename: str) -> str:
     return os.path.join(base, filename)
 
 
+def app_icon() -> QIcon:
+    """Carga el icono compartido que descarga el loader en la caché permanente."""
+    candidates = (
+        os.path.join(CACHE_DIR, ICON_FILE),
+        resource_path(ICON_FILE),
+    )
+    for path in candidates:
+        if os.path.isfile(path):
+            icon = QIcon(path)
+            if not icon.isNull():
+                return icon
+    log("Icono de aplicación no encontrado: " + " | ".join(candidates))
+    return QIcon()
+
+
 def load_fonts():
     path = resource_path(FONT_FILE)
     if not os.path.exists(path):
@@ -509,6 +524,9 @@ class BanDialog(QDialog):
         self.cleared = False
 
         self.setWindowTitle("SSWITCH")
+        icon = app_icon()
+        if not icon.isNull():
+            self.setWindowIcon(icon)
         self.setModal(True)
         self.setFixedWidth(360)
 
@@ -1153,6 +1171,9 @@ class SSwitchWindow(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("SSWITCH")
+        icon = app_icon()
+        if not icon.isNull():
+            self.setWindowIcon(icon)
         self.resize(1040, 610)
         self.setMinimumSize(920, 580)
         self.steam_path = get_steam_path()
@@ -2731,9 +2752,9 @@ if __name__ == "__main__":
     run_name = random_run_name()
     app.setApplicationDisplayName(run_name)
 
-    icon_path = resource_path(ICON_FILE)
-    if os.path.exists(icon_path):
-        app.setWindowIcon(QIcon(icon_path))
+    icon = app_icon()
+    if not icon.isNull():
+        app.setWindowIcon(icon)
 
     load_fonts()
     win = SSwitchWindow()
